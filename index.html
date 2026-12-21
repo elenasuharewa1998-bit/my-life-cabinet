@@ -453,7 +453,7 @@ button.active,[aria-pressed="true"],.chip.active,.tab.active{
 <div class="card balance-card"><div class="balance-heading"><div><h2>🎡 Колесо баланса</h2><div class="sub">Оцени восемь сфер жизни от 1 до 10. Изменения сохраняются автоматически.</div></div><div class="balance-average" id="balanceAverage">Среднее: 5.0 / 10</div></div><div class="balance-layout"><div class="wheel-wrap"><svg id="balanceWheel" viewBox="0 0 360 360" role="img" aria-label="Колесо баланса по восьми сферам"><g id="wheelGrid"></g><g id="wheelSegments"></g><g id="wheelLabels"></g></svg></div><div class="balance-controls" id="balanceControls"></div></div></div>
 <div class="card goals-card"><div class="goals-head"><div><h2>🎯 Жизненные цели</h2><div class="sub">Долгосрочные ориентиры, привязка к сферам колеса, сроки и подзадачи.</div></div><div class="goal-filters" id="goalFilters"><button class="btn secondary active" data-goal-filter="all">Все</button><button class="btn secondary" data-goal-filter="month">Месяц</button><button class="btn secondary" data-goal-filter="quarter">Квартал</button><button class="btn secondary" data-goal-filter="year">Год</button><button class="btn secondary" data-goal-filter="life">Жизнь</button></div></div>
 <div class="goal-form"><input class="input" id="goalInput" placeholder="Например: Стать сертифицированным health coach"><select class="input" id="goalHorizon"><option value="week">Неделя</option><option value="month">Месяц</option><option value="year">Год</option><option value="3months">3 месяца</option><option value="6months">6 месяцев</option><option value="12months" selected>12 месяцев</option><option value="2years">2 года</option><option value="3years">3 года</option><option value="5years">5 лет</option><option value="life">Жизнь</option></select><select class="input" id="goalArea"></select><input class="input" id="goalDeadline" type="date"><button class="btn" id="addGoal">＋ Добавить</button></div><div class="list" id="goalList"></div></div></section>
-<section class="view" id="v-analytics"><div class="section-head"><div class="eyebrow">обратная связь</div><h1>Анализ жизни</h1><p>Краткий обзор активности, без оценок и чувства вины.</p></div><div class="card"><h2>Сводка по всем разделам</h2><div class="stats analytics-stats"><div class="stat"><b id="aTasks">0</b><span>выполнено задач</span></div><div class="stat"><b id="aMeals">0</b><span>записей питания</span></div><div class="stat"><b id="aWorkouts">0</b><span>тренировок</span></div></div><div id="analyticsAll" class="analytics-grid"></div><p class="footer-note">Сводка строится из локальных записей кабинета. ИИ пока не встроен: можно выгрузить структурированный файл и прикрепить его в чат для анализа.</p><div class="row" style="margin-top:15px;flex-wrap:wrap"><button class="btn" id="exportAnalysis">Скачать данные для ИИ-анализа</button><button class="btn secondary" id="exportData">Полная резервная копия</button><label class="btn secondary" for="importFile">Восстановить копию</label><input id="importFile" type="file" accept="application/json" hidden></div></div><div class="card" style="margin-top:16px"><h2>Анализ питания и учёбы за текущий месяц</h2><div class="sub">Данные собираются автоматически из разделов «Питание» и «Учёба».</div><div id="lifeAnalysisExtra" class="mini-list"></div></div></section>
+<section class="view" id="v-analytics"><div class="section-head"><div class="eyebrow">обратная связь</div><h1>Анализ жизни</h1><p>Краткий обзор активности, без оценок и чувства вины.</p></div><div class="card"><h2>Сводка по всем разделам</h2><div class="stats analytics-stats"><div class="stat"><b id="aTasks">0</b><span>выполнено задач</span></div><div class="stat"><b id="aMeals">0</b><span>записей питания</span></div><div class="stat"><b id="aWorkouts">0</b><span>тренировок</span></div></div><div id="analyticsAll" class="analytics-grid"></div><p class="footer-note">Сводка строится из локальных записей кабинета. ИИ пока не встроен: можно выгрузить структурированный файл и прикрепить его в чат для анализа.</p><div class="row" style="margin-top:15px;flex-wrap:wrap"><button class="btn" id="exportAnalysis">Скачать данные для ИИ-анализа</button><button class="btn secondary" id="exportData">Полная резервная копия</button><label class="btn secondary" for="importFile">Восстановить копию</label><input id="importFile" type="file" accept="application/json" hidden></div></div><div class="card" style="margin-top:16px"><h2>Подробная картина активности</h2><div class="sub">Показатели обновляются из записей всех разделов. Пустые разделы не считаются неудачей — это просто отсутствие данных.</div><div id="lifeAnalysisExtra" class="analytics-grid"></div></div><div class="card" style="margin-top:16px"><h2>Резервное копирование</h2><div class="sub">Supabase синхронизирует кабинет между устройствами. Google Диск хранит отдельную резервную копию всех данных кабинета в одном JSON-файле.</div><div id="driveBackupStatus" class="mini-list">Google Диск не подключён. Сначала разреши доступ к своему Google Диску.</div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn secondary" id="driveConnect" type="button">Подключить и создать копию</button><button class="btn" id="driveBackupNow" type="button" disabled>Сохранить копию на Google Диск</button></div><div class="tiny" style="margin-top:9px">Копия содержит данные всех разделов кабинета. Для восстановления используй файл JSON и кнопку «Восстановить копию». Google выдаёт временный токен доступа; после перезагрузки страницы может потребоваться повторное подключение.</div></div></section>
 </main><nav class="mobile-nav" id="mobileNav"></nav></div>
 <script>
 const sections=[['home','⌂','Главная'],['tasks','✓','Планирование'],['nutrition','◒','Питание'],['health','✳','Здоровье и уход'],['fitness','↗','Фитнес'],['study','▤','Учёба и книги'],['knowledge','✎','Инсайты и знания'],['ideas','💡','Идеи'],['pets','🐾','Питомцы'],['blog','◎','Блог'],['goals','◇','Жизненные цели'],['analytics','▥','Анализ жизни']];
@@ -687,19 +687,43 @@ function renderHomeWidgetManager(){
 }
 function renderAnalyticsWorkspace(){
  const host=$('analyticsAll');if(!host)return;
+ const arr=k=>Array.isArray(data[k])?data[k]:[];
+ const taskList=arr('tasks'),doneTasks=taskList.filter(x=>x.done).length;
+ const workouts=arr('workoutHistory').length?arr('workoutHistory'):arr('workouts');
+ const areas=Array.isArray(lifeAreas)?lifeAreas:[];
+ const avg=areas.length?areas.reduce((sum,[id])=>sum+Number((data.lifeBalance||{})[id]||5),0)/areas.length:0;
  const entries=[
- ['Планирование',`${(data.tasks||[]).length} задач · ${(data.habits||[]).length} привычек`],
- ['Питание',`${(data.foodDays||[]).length} дневников питания · ${(data.recipes||[]).length} рецептов · ${(data.stock||[]).length} продуктов`],
- ['Здоровье и уход',`${(data.wellbeing||[]).length} записей самочувствия · ${(data.doctors||[]).length} врачей · ${(data.labs||[]).length} анализов · ${(data.exams||[]).length} осмотров`],
- ['Фитнес',`${(data.workoutHistory||data.workouts||[]).length} тренировок · ${(data.exerciseCatalog||[]).length} упражнений`],
- ['Учёба и книги',`${(data.study||[]).length} учебных записей · ${(data.books||[]).length} книг · ${(data.movies||[]).length} фильмов · ${(data.documents||[]).length} материалов`],
- ['Инсайты и знания',`${(data.knowledge||[]).length} материалов`],
- ['Идеи и питомцы',`${(data.ideas||[]).length} идей · ${(data.petTasks||[]).length} дел для питомцев`],
- ['Блог',`${(data.blog||[]).length} контент-идей · ${(data.blogPlatforms||[]).length} площадок`],
- ['Жизненные цели',`${(data.goals||[]).length} целей · среднее колеса ${lifeAreas.reduce((a,[id])=>a+Number((data.lifeBalance||{})[id]||5),0)/lifeAreas.length}/10`]
+ ['Планирование',`${doneTasks} выполнено из ${taskList.length} задач · ${arr('habits').length} привычек · ${arr('taskTrash').length} в корзине`],
+ ['Питание',`${arr('foodDays').length} дневников питания · ${arr('meals').length} записей приёмов пищи · ${arr('recipes').length} рецептов · ${arr('stock').length} продуктов`],
+ ['Здоровье',`${arr('wellbeing').length} записей самочувствия · ${arr('bodyMeasurements').length} измерений тела · ${arr('health').length} заметок о здоровье`],
+ ['Врачи и обследования',`${arr('doctors').length} врачей · ${arr('labs').length} анализов · ${arr('exams').length} осмотров · ${arr('careProcedures').length} процедур ухода`],
+ ['Фитнес',`${workouts.length} записей тренировок · ${arr('exerciseCatalog').length} упражнений · ${arr('workoutTemplates').length} шаблонов · ${arr('fitnessGear').length} единиц инвентаря`],
+ ['Учёба и книги',`${arr('study').length} учебных записей · ${arr('attendance').length} отметок посещения · ${arr('books').length} книг · ${arr('movies').length} фильмов · ${arr('documents').length} материалов`],
+ ['Инсайты и знания',`${arr('knowledge').length} материалов знаний · ${arr('focusHistory').length||Object.keys(data.focusHistory||{}).length} записей фокуса`],
+ ['Идеи и питомцы',`${arr('ideas').length} идей · ${arr('petTasks').length} дел для питомцев`],
+ ['Блог',`${arr('blog').length} контент-идей · ${arr('blogPlatforms').length} площадок`],
+ ['Жизненные цели',`${arr('goals').length} целей · среднее колеса баланса ${avg.toFixed(1)} / 10`],
+ ['Награды',`${Number(data.rewards?.points||0)} баллов · ${Number(data.rewards?.stars||0)} звёзд`],
+ ['Быт и организация',`${arr('shopping').length} покупок в списке · ${arr('equipment').length} приборов и инструментов`]
  ];
  host.innerHTML=entries.map(([a,b])=>`<div class="analytics-tile"><strong>${esc(a)}</strong><span>${esc(b)}</span></div>`).join('');
+ const extra=$('lifeAnalysisExtra');if(extra){
+  const completed=taskList.filter(x=>x.done).length,rate=taskList.length?Math.round(completed/taskList.length*100):0;
+  const habitCount=arr('habits').length,goalCount=arr('goals').length;
+  const detail=[
+   ['Выполнение задач',taskList.length?`${rate}% · ${completed} из ${taskList.length}`:'Пока нет задач для расчёта'],
+   ['Привычки',habitCount?`${habitCount} привычек заведено`:'Привычки ещё не добавлены'],
+   ['Питание',`${arr('foodDays').length} дневников · ${arr('meals').length} приёмов пищи`],
+   ['Движение',`${workouts.length} записей тренировок`],
+   ['Самочувствие',`${arr('wellbeing').length} записей наблюдений`],
+   ['Учёба',`${arr('study').length} учебных записей и ${arr('attendance').length} отметок посещения`],
+   ['Цели',goalCount?`${goalCount} целей в работе`:'Цели пока не добавлены'],
+   ['Баланс жизни',areas.length?`Средняя самооценка сфер: ${avg.toFixed(1)} / 10`:'Нет данных колеса баланса']
+  ];
+  extra.innerHTML=detail.map(([a,b])=>`<div class="analytics-tile"><strong>${esc(a)}</strong><span>${esc(b)}</span></div>`).join('');
+ }
 }
+
 function renderLifeGoals(){
  const controls=$('balanceControls'),grid=$('wheelGrid'),segs=$('wheelSegments'),labels=$('wheelLabels');if(!controls||!grid||!segs||!labels)return;
  data.lifeBalance=data.lifeBalance||{};lifeAreas.forEach(([id])=>{if(!Number.isFinite(Number(data.lifeBalance[id])))data.lifeBalance[id]=5});
@@ -820,7 +844,7 @@ function start(){if(interval){clearInterval(interval);interval=null;if($('timerS
 function reset(){clearInterval(interval);interval=null;const mins=Number($('timerDuration')?.value)||30;seconds=Math.max(1,Math.min(240,mins))*60;showTimer();$('timerStart').textContent='Старт';$('timerStart2').textContent='Старт'}
 if($('timerApply'))$('timerApply').onclick=applyTimerDuration;if($('timerStart'))$('timerStart').onclick=start;if($('timerStart2'))$('timerStart2').onclick=start;if($('timerReset'))$('timerReset').onclick=reset;if($('timerReset2'))$('timerReset2').onclick=reset;
 $('exportAnalysis')?.addEventListener('click',()=>{const payload={exportedAt:new Date().toISOString(),format:'my-rhythm-analysis-v1',data};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='мой-ритм-данные-для-анализа-'+localDay()+'.json';a.click();URL.revokeObjectURL(url)});$('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-rhythm-backup.json';a.click();URL.revokeObjectURL(a.href)};
-$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x||typeof x!=='object')throw 0;data={...defaults,...x};save();alert('Копия восстановлена.')}catch{alert('Не удалось прочитать файл копии.')}e.target.value=''};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x||typeof x!=='object'||Array.isArray(x))throw 0;const restored=(x.format==='my-life-cabinet-backup'&&x.data&&typeof x.data==='object')?x.data:x;data={...defaults,...restored};save();alert('Копия восстановлена. Данные будут синхронизированы с облаком.')}catch{alert('Не удалось прочитать файл копии.')}e.target.value=''};
 
 const isoToday=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 function safeUrl(v){v=(v||'').trim();if(!v)return '';return /^https?:\/\//i.test(v)?v:'https://'+v}
@@ -1101,6 +1125,7 @@ window.addEventListener('focus',()=>render());
 })();
 </script>
 
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
@@ -1205,6 +1230,91 @@ window.addEventListener('focus',()=>render());
   });
   window.addEventListener('offline',()=>paint('Нет интернета — локальные изменения сохранены'));
   init();
+})();
+</script>
+
+<script>
+(() => {
+  'use strict';
+  const GOOGLE_CLIENT_ID = '708265408063-51iv691r2rpnlcnajjtv54gmjertgldt.apps.googleusercontent.com';
+  const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  const BACKUP_NAME = 'My-Life-Cabinet-Backup.json';
+  const DATA_KEY = 'my-rhythm-cabinet-v1';
+  const $ = id => document.getElementById(id);
+  let tokenClient = null, accessToken = null, tokenExpiresAt = 0, pendingAction = null, backupBusy = false;
+  const status = (message, error=false) => { const el=$('driveBackupStatus'); if(el){el.textContent=message;el.style.color=error?'#a33':'inherit';} };
+  function readCabinetData(){
+    const raw=localStorage.getItem(DATA_KEY);
+    if(!raw) throw new Error('Не найдены данные кабинета для резервной копии.');
+    return JSON.parse(raw);
+  }
+  function tokenValid(){ return !!accessToken && Date.now() < tokenExpiresAt - 60000; }
+  function getToken(action){
+    if(tokenValid()){ action(); return; }
+    if(!window.google?.accounts?.oauth2){ status('Не удалось загрузить Google Identity Services. Обнови страницу и попробуй снова.',true); return; }
+    pendingAction=action;
+    if(!tokenClient){
+      tokenClient=google.accounts.oauth2.initTokenClient({
+        client_id:GOOGLE_CLIENT_ID,
+        scope:DRIVE_SCOPE,
+        callback:response=>{
+          if(response.error){status('Google не выдал доступ: '+response.error,true);pendingAction=null;return;}
+          accessToken=response.access_token;
+          tokenExpiresAt=Date.now()+(Number(response.expires_in)||3600)*1000;
+          $('driveBackupNow').disabled=false;
+          $('driveConnect').textContent='Google Диск подключён';
+          status('Google Диск подключён. Можно сохранять резервную копию.');
+          const run=pendingAction;pendingAction=null;if(run)run();
+        },
+        error_callback:error=>{status('Ошибка авторизации Google: '+(error.type||'не удалось подключиться'),true);pendingAction=null;}
+      });
+    }
+    tokenClient.requestAccessToken({prompt:''});
+  }
+  async function driveFetch(url, options={}){
+    if(!tokenValid()) throw new Error('Срок действия доступа Google истёк. Нажми «Подключить Google Диск» ещё раз.');
+    const headers=new Headers(options.headers||{});headers.set('Authorization','Bearer '+accessToken);
+    const response=await fetch(url,{...options,headers});
+    if(!response.ok){let detail='';try{detail=(await response.json()).error?.message||'';}catch(e){}throw new Error(detail||('Google Drive API: HTTP '+response.status));}
+    if(response.status===204)return null;
+    return response.json();
+  }
+  async function saveBackup(){
+    if(backupBusy)return;
+    backupBusy=true;$('driveBackupNow').disabled=true;status('Готовим резервную копию…');
+    try{
+      const payload={format:'my-life-cabinet-backup',version:1,createdAt:new Date().toISOString(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'local',data:readCabinetData()};
+      const body=JSON.stringify(payload,null,2);
+      const q="name='"+BACKUP_NAME+"' and mimeType='application/json' and trashed=false";
+      const found=await driveFetch('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(q)+'&fields=files(id,name,modifiedTime)&pageSize=10');
+      let file;
+      if(found.files?.length){
+        file=await driveFetch('https://www.googleapis.com/upload/drive/v3/files/'+encodeURIComponent(found.files[0].id)+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+      }else{
+        const boundary='-------cabinetbackup'+Math.random().toString(36).slice(2);
+        const metadata={name:BACKUP_NAME,mimeType:'application/json',description:'Резервная копия личного кабинета My Life Cabinet'};
+        const multipart='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+body+'\r\n--'+boundary+'--';
+        file=await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body:multipart});
+      }
+      const stamp=new Date().toLocaleString('ru-RU');localStorage.setItem('my-rhythm-drive-backup-last',new Date().toISOString());
+      status('✓ Резервная копия сохранена на Google Диск: '+stamp+'. Файл: '+(file?.name||BACKUP_NAME));
+    }catch(err){console.error('Google Drive backup failed:',err);status('Не удалось сохранить копию: '+err.message,true);}
+    finally{backupBusy=false;$('driveBackupNow').disabled=!tokenValid();}
+  }
+  let autoBackupTimer=null;
+  const nativeSetItem=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(key,value){
+    nativeSetItem.call(this,key,value);
+    if(this===localStorage && key===DATA_KEY){
+      clearTimeout(autoBackupTimer);
+      if(tokenValid()) autoBackupTimer=setTimeout(saveBackup,5000);
+      else status('Изменения сохранены в кабинете. Для копии на Google Диск нажми «Подключить Google Диск», затем «Сохранить копию».');
+    }
+  };
+  $('driveConnect')?.addEventListener('click',()=>getToken(saveBackup));
+  $('driveBackupNow')?.addEventListener('click',()=>getToken(saveBackup));
+  const last=localStorage.getItem('my-rhythm-drive-backup-last');
+  if(last)status('Последняя сохранённая копия: '+new Date(last).toLocaleString('ru-RU')+'. Для новой копии подключи Google Диск.');
 })();
 </script>
 
