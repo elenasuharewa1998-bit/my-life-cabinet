@@ -292,6 +292,16 @@ input[type="date"],input[type="time"]{min-height:44px;cursor:pointer;color-schem
 @media(max-width:850px){.main{padding-left:clamp(12px,3vw,20px);padding-right:clamp(12px,3vw,20px)}.card,.metric{min-width:0}.subgrid,.tiles,.planning-layout,.balance-layout{grid-template-columns:minmax(0,1fr)}.inline-form,.formgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inline-form>*{min-width:0}.inline-form .wide,.formgrid .wide{grid-column:1/-1}.panel-title{align-items:flex-start}.row{min-width:0}.row>.tiny{flex-basis:100%}.stats-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:560px){body{font-size:14px}.main{padding:14px 10px 92px}.top{gap:10px;margin-bottom:16px}.h1{font-size:30px}.card{padding:14px;border-radius:15px}.section-head{margin-bottom:14px}.inline-form,.formgrid,.planning-form-row,.goal-form,.blog-idea-form{grid-template-columns:minmax(0,1fr)}.inline-form .wide,.formgrid .wide{grid-column:auto}.inline-form label{display:block;min-width:0}.input,select,textarea{font-size:16px;min-height:44px}.btn{min-height:42px;padding:10px 12px}.row>.btn{flex:1 1 auto}.date-modal{padding:12px;align-items:end}.date-modal-card{border-radius:20px 20px 14px 14px;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%}.date-modal-actions{display:grid;grid-template-columns:1fr 1.4fr}.date-modal-actions .btn{width:100%;white-space:normal}.calendar-grid{gap:3px}.calendar-day{min-height:46px;padding:3px;border-radius:8px}.calendar-day.selected{padding:2px}.day-number{width:21px;height:21px;font-size:11px}.day-dots{margin-top:3px}.calendar-weekday{font-size:9px;padding:5px 0}.habit-week{overflow-x:auto}.backlog-row{gap:6px}.data-row{flex-wrap:wrap}.data-row>div{min-width:0;overflow-wrap:anywhere}.mobile-nav{justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:calc(7px + env(safe-area-inset-bottom))}.mobile-nav button{min-width:58px;min-height:48px}.sync-panel{min-width:0;width:100%}.sync-line{text-align:left}.profilebar{grid-template-columns:auto minmax(0,1fr)}.home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:11px}.metric b{font-size:21px}.fit-set-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}.fit-current-head{align-items:flex-start}.goal-item{grid-template-columns:minmax(0,1fr)}.goal-actions{justify-content:flex-start}.attendance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.home-metrics,.stats,.stats-strip{grid-template-columns:1fr 1fr!important}.mobile-nav button{font-size:10px;padding:6px 7px}.date-modal-actions{grid-template-columns:1fr}.calendar-day{min-height:40px}}
+
+/* Mobile form alignment: prevent intrinsic date/time controls and grid children from overflowing cards. */
+.card input:not([type="checkbox"]):not([type="radio"]),.card select,.card textarea,.date-modal-card input,.inline-form>*,.formgrid>*,.planning-form-row>*{box-sizing:border-box;min-width:0;max-width:100%;}
+.card input[type="date"],.card input[type="time"],.date-modal-card input[type="date"],.date-modal-card input[type="time"]{width:100%;max-width:100%;min-width:0;display:block;box-sizing:border-box;}
+.inline-form,.formgrid,.planning-form-row,.goal-form,.blog-idea-form{min-width:0;}
+.inline-form>*,.formgrid>*,.planning-form-row>*{width:100%;}
+.backlog-actions{min-width:0;max-width:100%;}
+.backlog-actions input[type="date"]{flex:1 1 0;width:100%;min-width:0;max-width:100%;}
+.date-modal-card{box-sizing:border-box;min-width:0;max-width:100%;}
+.date-modal-input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;}
 </style>
 <style id="mobile-emoji-navigation">
 @media(max-width:850px){
@@ -696,7 +706,7 @@ function initBacklogAndHabits(){
  const backlogHost=$('backlogList');
  if(backlogHost)backlogHost.onclick=e=>{
   const promote=e.target.closest('[data-backlog-promote]');
-  if(promote){const input=backlogHost.querySelector(`[data-backlog-date="${CSS.escape(promote.dataset.backlogPromote)}"]`);if(input){input.classList.add('open');try{if(typeof input.showPicker==='function')input.showPicker();else input.click()}catch(_){input.click()}}return}
+  if(promote){const input=backlogHost.querySelector(`[data-backlog-date="${CSS.escape(promote.dataset.backlogPromote)}"]`);if(input){input.classList.add('open')}return}
   const del=e.target.closest('[data-backlog-del]');
   if(del){const id=del.dataset.backlogDel,idx=(data.backlog||[]).findIndex(x=>String(x.id)===String(id));if(idx<0)return;
    const removed=data.backlog.splice(idx,1)[0];data.taskTrash=Array.isArray(data.taskTrash)?data.taskTrash:[];data.taskTrash.unshift({...removed,deletedAt:new Date().toISOString(),fromBacklog:true});renderBacklogAndHabits();save();}
@@ -1343,7 +1353,7 @@ function planFitnessCalendarEvent(kind){
  if(!modal||!picker){return;}
  modal.dataset.kind=kind;if(title)title.textContent=kind==='pool'?'Запланировать посещение бассейна':'Запланировать тренировку';
  picker.value=$f('fitWorkoutDate')?.value||today();if($f('fitnessEventTime'))$f('fitnessEventTime').value='09:00';if($f('fitnessEventEndTime'))$f('fitnessEventEndTime').value='10:00';modal.hidden=false;document.body.classList.add('date-modal-open');
- // На iPhone системный календарь открывается по явному нажатию на поле даты внутри диалога.
+ requestAnimationFrame(()=>{picker.focus();if(typeof picker.showPicker==='function'){try{picker.showPicker()}catch(e){}}});
 }
 function closeFitnessDateModal(){const modal=$f('fitnessDateModal');if(modal)modal.hidden=true;document.body.classList.remove('date-modal-open');}
 $f('fitnessDateCancel')?.addEventListener('click',closeFitnessDateModal);
@@ -1695,6 +1705,7 @@ function renderCarePlanner(){
  const warnings=[];for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const a=items[i],b=items[j],days=Math.abs(Math.round((new Date(a.date+'T12:00:00')-new Date(b.date+'T12:00:00'))/86400000)),ra=data.careRules[a.name]||{},rb=data.careRules[b.name]||{};if((ra.before||[]).includes(b.name)&&days<Number(ra.beforeDays||0))warnings.push(`${a.name} и ${b.name}: недостаточный интервал до процедуры (${ra.beforeDays} дн.)`);if((ra.after||[]).includes(b.name)&&days<Number(ra.afterDays||0))warnings.push(`${a.name} и ${b.name}: недостаточный интервал после процедуры (${ra.afterDays} дн.)`);if((rb.before||[]).includes(a.name)&&days<Number(rb.beforeDays||0))warnings.push(`${b.name} и ${a.name}: недостаточный интервал до процедуры (${rb.beforeDays} дн.)`);if((rb.after||[]).includes(a.name)&&days<Number(rb.afterDays||0))warnings.push(`${b.name} и ${a.name}: недостаточный интервал после процедуры (${rb.afterDays} дн.)`)}
  $('careConflictCount').textContent=warnings.length?warnings.length+' конфликтов':'0 конфликтов';$('careWarnings').innerHTML=warnings.length?'<div class="care-warning"><b>⚠️ Проверь совместимость</b>'+warnings.map(w=>'<div>'+careEsc(w)+'</div>').join('')+'</div>':'<div class="care-ok">✓ По твоим правилам конфликтов не найдено.</div>';
 }
+window.renderCarePlanner=renderCarePlanner;
 $('careAddProcedure')?.addEventListener('click',()=>{const name=$('careNewName').value.trim(),date=$('careNewDate').value;if(!name||!date){alert('Укажи название и дату процедуры.');return;}data.careSchedule.push({id:'care-'+Date.now(),name,date,time:$('careNewTime').value||'',status:'pending'});$('careNewName').value='';$('careNewTime').value='';save();renderCarePlanner()});
 $('careRuleProcedure')?.addEventListener('change',renderCarePlanner);
 $('careSaveRules')?.addEventListener('click',()=>{const n=$('careRuleProcedure').value;if(!n)return;data.careRules[n]={before:careVals('careBeforeSelect'),after:careVals('careAfterSelect'),with:careVals('careWithSelect'),beforeDays:Number($('careBeforeDays').value)||0,afterDays:Number($('careAfterDays').value)||0,note:$('careRuleNote').value.trim()};save();$('careRuleStatus').textContent='Правила сохранены.';renderCarePlanner()});
@@ -1941,14 +1952,4 @@ try{initBacklogAndHabits()}catch(e){console.error('Не удалось подк�
 .list-accordion>summary:after{content:'⌄';font-size:19px;color:var(--muted);transition:transform .2s}
 .list-accordion[open]>summary:after{transform:rotate(180deg)}
 .list-accordion>.cabinet-accordion-content{padding:0 12px 12px}
-
-/* Mobile form alignment: prevent intrinsic date/time controls and grid children from overflowing cards. */
-.card input:not([type="checkbox"]):not([type="radio"]),.card select,.card textarea,.date-modal-card input,.inline-form>*,.formgrid>*,.planning-form-row>*{box-sizing:border-box;min-width:0;max-width:100%;}
-.card input[type="date"],.card input[type="time"],.date-modal-card input[type="date"],.date-modal-card input[type="time"]{width:100%;max-width:100%;min-width:0;display:block;box-sizing:border-box;}
-.inline-form,.formgrid,.planning-form-row,.goal-form,.blog-idea-form{min-width:0;}
-.inline-form>*,.formgrid>*,.planning-form-row>*{width:100%;}
-.backlog-actions{min-width:0;max-width:100%;}
-.backlog-actions input[type="date"]{flex:1 1 0;width:100%;min-width:0;max-width:100%;}
-.date-modal-card{box-sizing:border-box;min-width:0;max-width:100%;}
-.date-modal-input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;}
 </style>
