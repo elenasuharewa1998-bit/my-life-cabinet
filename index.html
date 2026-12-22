@@ -1400,6 +1400,7 @@ function renderStudyWorkspace(){
  if(el('docList'))el('docList').innerHTML=(data.documents||[]).map(x=>`<div class="data-row"><div style="flex:1"><strong>${esc(x.title)}</strong><small>${esc(x.type||'Документ')}</small>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Открыть ссылку ↗</a>`:''}</div><button type="button" data-remove="documents:${esc(x.id)}" aria-label="Удалить документ">✕</button></div>`).join('')||'<div class="tiny">Таблицы и документы пока не добавлены.</div>';
 }
 function studySaveAndRender(){save();renderStudyWorkspace();}
+window.renderStudyWorkspace=renderStudyWorkspace;
 
 if(document.getElementById('collegeDate'))document.getElementById('collegeDate').addEventListener('change',renderStudyWorkspace);
 if(document.getElementById('addAttendance'))document.getElementById('addAttendance').onclick=()=>{const date=document.getElementById('collegeDate').value;if(!date){alert('Выбери дату пары.');return;}const pairs=Math.max(1,Math.min(12,Number(document.getElementById('collegePairs').value)||1));const btn=document.getElementById('addAttendance');const payload={title:document.getElementById('collegeNote').value.trim()||'Пара без названия',date,status:document.getElementById('collegeStatus').value,pairs};if(btn.dataset.editingAttendance){const item=data.attendance.find(x=>String(x.id)===btn.dataset.editingAttendance);if(item)Object.assign(item,payload);delete btn.dataset.editingAttendance;btn.textContent='Добавить посещение';}else{data.attendance.unshift({id:Date.now(),...payload});if(payload.status==='Была'||payload.status==='Посетила')awardPoints('attendance:'+date+':'+payload.title,5,'Посещение пары');}document.getElementById('collegeNote').value='';studySaveAndRender();};
@@ -1469,8 +1470,7 @@ function scheduleLocalMidnightRefresh(){
  processDailyRollover();
  const now=new Date(),next=new Date(now);
  next.setHours(24,0,0,100);
- setTimeout(()=>{processDailyRollover();render();// Expose functions from this isolated module for the shared refresh controller.
-window.renderStudyWorkspace=renderStudyWorkspace;
+ setTimeout(()=>{processDailyRollover();render();
 window.renderFitnessWorkspace=renderFitnessWorkspace;
 scheduleLocalMidnightRefresh();},Math.max(1000,next-now));
 }
