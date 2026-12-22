@@ -696,7 +696,7 @@ function initBacklogAndHabits(){
  const backlogHost=$('backlogList');
  if(backlogHost)backlogHost.onclick=e=>{
   const promote=e.target.closest('[data-backlog-promote]');
-  if(promote){const input=backlogHost.querySelector(`[data-backlog-date="${CSS.escape(promote.dataset.backlogPromote)}"]`);if(input){input.classList.add('open');input.focus();try{input.showPicker?.()}catch(_){}}return}
+  if(promote){const input=backlogHost.querySelector(`[data-backlog-date="${CSS.escape(promote.dataset.backlogPromote)}"]`);if(input){input.classList.add('open');try{if(typeof input.showPicker==='function')input.showPicker();else input.click()}catch(_){input.click()}}return}
   const del=e.target.closest('[data-backlog-del]');
   if(del){const id=del.dataset.backlogDel,idx=(data.backlog||[]).findIndex(x=>String(x.id)===String(id));if(idx<0)return;
    const removed=data.backlog.splice(idx,1)[0];data.taskTrash=Array.isArray(data.taskTrash)?data.taskTrash:[];data.taskTrash.unshift({...removed,deletedAt:new Date().toISOString(),fromBacklog:true});renderBacklogAndHabits();save();}
@@ -828,7 +828,7 @@ function renderPlanning(){
  const backlog=data.backlog||[];
  $('backlogCount').textContent=`${backlog.length} дел`;
  $('backlogList').innerHTML=backlog.map(x=>`<div class="backlog-row"><div class="label"><strong>${esc(x.title)}</strong><div class="tiny">Без даты · можно запланировать позже</div></div><div class="backlog-actions"><input class="input backlog-date" type="date" data-backlog-date="${x.id}" aria-label="Выбрать дату для задачи"><button type="button" class="backlog-promote" data-backlog-promote="${x.id}" title="Перенести в календарь" aria-label="Перенести в календарь">↑</button><button type="button" class="btn secondary" data-backlog-del="${x.id}" title="Удалить">×</button></div></div>`).join('')||'<div class="tiny" style="margin-top:12px">Пока пусто. Добавь сюда дела без конкретного срока.</div>';
- $('backlogList').querySelectorAll('[data-backlog-promote]').forEach(b=>b.onclick=()=>{const inp=$('backlogList').querySelector(`[data-backlog-date="${b.dataset.backlogPromote}"]`);if(!inp)return;inp.classList.add('open');inp.focus();if(typeof inp.showPicker==='function'){try{inp.showPicker()}catch(e){}}});
+ $('backlogList').querySelectorAll('[data-backlog-promote]').forEach(b=>b.onclick=()=>{const inp=$('backlogList').querySelector(`[data-backlog-date="${b.dataset.backlogPromote}"]`);if(!inp)return;inp.classList.add('open');try{if(typeof inp.showPicker==='function')inp.showPicker();else inp.click()}catch(e){inp.click()}});
  $('backlogList').querySelectorAll('[data-backlog-date]').forEach(inp=>inp.onchange=()=>{if(!inp.value)return;const idx=backlog.findIndex(x=>String(x.id)===inp.dataset.backlogDate);if(idx<0)return;const item=backlog.splice(idx,1)[0];data.tasks.unshift({id:Date.now(),title:item.title,done:false,date:inp.value,time:'',category:'Личное',priority:'Обычный',repeat:'none',note:'Перенесено из «Висяков»'});planningSelectedDate=inp.value;planningCursor=new Date(inp.value+'T12:00:00');try{localStorage.setItem('my-rhythm-planning-date',inp.value)}catch(e){}planningView='week';try{localStorage.setItem('my-rhythm-planning-view','week')}catch(e){}save()});
  $('backlogList').querySelectorAll('[data-backlog-del]').forEach(b=>b.onclick=()=>{const idx=backlog.findIndex(x=>String(x.id)===b.dataset.backlogDel);if(idx>=0){const removed=backlog.splice(idx,1)[0];data.taskTrash=data.taskTrash||[];data.taskTrash.unshift({...removed,deletedAt:new Date().toISOString(),fromBacklog:true});}save()});
  const trash=data.taskTrash||[];
@@ -1129,7 +1129,7 @@ document.addEventListener('change',e=>{const br=e.target.closest('[data-book-rea
  const gtc=e.target.closest('[data-goal-task-done]');if(gtc){const [gid,tid]=gtc.dataset.goalTaskDone.split(':');const g=data.goals.find(x=>String(x.id)===gid),t=g?.tasks?.find(t=>String(t.id)===tid);if(t){t.done=gtc.querySelector('input')?.checked??!t.done;if(t.done){awardPoints('goal-task:'+gid+':'+tid,1,'Шаг к жизненной цели');if(g.tasks?.length&&g.tasks.every(z=>z.done)){const pts=({week:10,month:20,quarter:50,'3months':50,'6months':100,'12months':200,year:200,'2years':200,'3years':200,'5years':500,life:500})[g.horizon]||10;awardPoints('goal-complete:'+gid,pts,'Завершение жизненной цели');}}save()}return;}
  const ke=e.target.closest('[data-knowledge-edit]');if(ke){const x=data.knowledge.find(v=>String(v.id)===ke.dataset.knowledgeEdit);if(!x)return;const title=prompt('Заголовок материала',x.title);if(title===null)return;const body=prompt('Текст / заметка',x.body||'');if(body===null)return;const url=prompt('Ссылка на источник',x.url||'');if(url===null)return;x.title=title.trim()||x.title;x.body=body;x.url=url.trim();save();return;}
  const kd=e.target.closest('[data-knowledge-del]');if(kd){if(confirm('Удалить этот материал?')){data.knowledge=data.knowledge.filter(x=>String(x.id)!==kd.dataset.knowledgeDel);save()}return;}
- const gf=e.target.closest('[data-goal-filter]');if(gf){data.goalFilter=gf.dataset.goalFilter;save();return;}const ge=e.target.closest('[data-goal-edit]');if(ge){const x=data.goals.find(v=>String(v.id)===ge.dataset.goalEdit);if(!x)return;const title=prompt('Название цели',x.title);if(title===null)return;const steps=prompt('Следующие шаги (можно оставить пустым)',x.steps||'');if(steps===null)return;x.title=title.trim()||x.title;x.steps=steps.trim();save();return;}const gd=e.target.closest('[data-goal-del]');if(gd){if(!confirm('Удалить эту цель?'))return;data.goals=data.goals.filter(x=>String(x.id)!==gd.dataset.goalDel);save();return;}const be=e.target.closest('[data-blog-idea-edit]');if(be){const x=data.blog.find(v=>String(v.id)===be.dataset.blogIdeaEdit);if(!x)return;const title=prompt('Тема контента',x.title);if(title===null)return;x.title=title.trim()||x.title;const choices=(data.blogPlatforms||[]).map(p=>`${p.id}: ${p.name}`).join('\n');const raw=prompt('ID площадок через запятую (пусто — без площадки):\n'+choices,(x.platforms||[]).join(','));if(raw===null)return;x.platforms=raw.split(',').map(v=>v.trim()).filter(v=>(data.blogPlatforms||[]).some(p=>String(p.id)===v));save();return;}const bd=e.target.closest('[data-blog-idea-del]');if(bd){const rec=data.blog.find(x=>String(x.id)===bd.dataset.blogIdeaDel);if(rec&&window.cabinetSoftDelete)window.cabinetSoftDelete({...rec,restoreCollection:'blog'},'Блог');data.blog=data.blog.filter(x=>String(x.id)!==bd.dataset.blogIdeaDel);save();return;}const ideaEdit=e.target.closest('[data-ideaedit]');if(ideaEdit){const x=data.ideas.find(v=>String(v.id)===ideaEdit.dataset.ideaedit);if(!x)return;const title=prompt('Название идеи',x.title);if(title===null)return;const category=prompt('Категория идеи',x.category||'Другое');if(category===null)return;const body=prompt('Описание идеи',x.body||'');if(body===null)return;x.title=title.trim()||x.title;x.category=category.trim()||'Другое';x.body=body.trim();save();return;}const del=e.target.closest('[data-ideadel]');if(del){const rec=data.ideas.find(x=>String(x.id)===del.dataset.ideadel);if(rec&&window.cabinetSoftDelete)window.cabinetSoftDelete({...rec,restoreCollection:'ideas'},'Идеи');data.ideas=data.ideas.filter(x=>String(x.id)!==del.dataset.ideadel);save();return;}const promote=e.target.closest('[data-petpromote]');if(promote){const picker=document.querySelector(`[data-petdate="${promote.dataset.petpromote}"]`);if(picker){picker.classList.add('open');picker.focus();if(typeof picker.showPicker==='function')try{picker.showPicker()}catch(err){}}return;}const petdel=e.target.closest('[data-petdel]');if(petdel){const item=data.petTasks.find(x=>String(x.id)===petdel.dataset.petdel);if(item&&window.cabinetSoftDelete)window.cabinetSoftDelete({...item,restoreCollection:'petTasks'},'Питомцы');if(item?.planningTaskId){const linked=data.tasks.find(t=>String(t.id)===String(item.planningTaskId));if(linked&&window.cabinetSoftDelete)window.cabinetSoftDelete({...linked,restoreCollection:'tasks'},'Планирование');data.tasks=data.tasks.filter(t=>String(t.id)!==String(item.planningTaskId));}data.petTasks=data.petTasks.filter(x=>String(x.id)!==petdel.dataset.petdel);save();return;}const he=e.target.closest('[data-household-edit]');if(he){const x=data.householdTasks.find(v=>String(v.id)===he.dataset.householdEdit);if(!x)return;const title=prompt('Название бытовой задачи',x.title);if(title===null)return;x.title=title.trim()||x.title;const linked=data.tasks.find(t=>String(t.id)===String(x.planningTaskId));if(linked)linked.title=x.title;save();return;}const hd=e.target.closest('[data-household-del]');if(hd){const x=data.householdTasks.find(v=>String(v.id)===hd.dataset.householdDel);if(!x)return;if(window.cabinetSoftDelete)window.cabinetSoftDelete({...x,restoreCollection:'householdTasks'},'Быт');if(x.planningTaskId){const linked=data.tasks.find(t=>String(t.id)===String(x.planningTaskId));if(linked&&window.cabinetSoftDelete)window.cabinetSoftDelete({...linked,restoreCollection:'tasks'},'Планирование');data.tasks=data.tasks.filter(t=>String(t.id)!==String(x.planningTaskId));}data.householdTasks=data.householdTasks.filter(v=>String(v.id)!==hd.dataset.householdDel);save();return;}const hu=e.target.closest('[data-household-undo]');if(hu){const x=data.householdTasks.find(v=>String(v.id)===hu.dataset.householdUndo);if(x){x.done=false;x.doneAt=null;const linked=data.tasks.find(t=>String(t.id)===String(x.planningTaskId));if(linked)linked.done=false;save()}return;}});
+ const gf=e.target.closest('[data-goal-filter]');if(gf){data.goalFilter=gf.dataset.goalFilter;save();return;}const ge=e.target.closest('[data-goal-edit]');if(ge){const x=data.goals.find(v=>String(v.id)===ge.dataset.goalEdit);if(!x)return;const title=prompt('Название цели',x.title);if(title===null)return;const steps=prompt('Следующие шаги (можно оставить пустым)',x.steps||'');if(steps===null)return;x.title=title.trim()||x.title;x.steps=steps.trim();save();return;}const gd=e.target.closest('[data-goal-del]');if(gd){if(!confirm('Удалить эту цель?'))return;data.goals=data.goals.filter(x=>String(x.id)!==gd.dataset.goalDel);save();return;}const be=e.target.closest('[data-blog-idea-edit]');if(be){const x=data.blog.find(v=>String(v.id)===be.dataset.blogIdeaEdit);if(!x)return;const title=prompt('Тема контента',x.title);if(title===null)return;x.title=title.trim()||x.title;const choices=(data.blogPlatforms||[]).map(p=>`${p.id}: ${p.name}`).join('\n');const raw=prompt('ID площадок через запятую (пусто — без площадки):\n'+choices,(x.platforms||[]).join(','));if(raw===null)return;x.platforms=raw.split(',').map(v=>v.trim()).filter(v=>(data.blogPlatforms||[]).some(p=>String(p.id)===v));save();return;}const bd=e.target.closest('[data-blog-idea-del]');if(bd){const rec=data.blog.find(x=>String(x.id)===bd.dataset.blogIdeaDel);if(rec&&window.cabinetSoftDelete)window.cabinetSoftDelete({...rec,restoreCollection:'blog'},'Блог');data.blog=data.blog.filter(x=>String(x.id)!==bd.dataset.blogIdeaDel);save();return;}const ideaEdit=e.target.closest('[data-ideaedit]');if(ideaEdit){const x=data.ideas.find(v=>String(v.id)===ideaEdit.dataset.ideaedit);if(!x)return;const title=prompt('Название идеи',x.title);if(title===null)return;const category=prompt('Категория идеи',x.category||'Другое');if(category===null)return;const body=prompt('Описание идеи',x.body||'');if(body===null)return;x.title=title.trim()||x.title;x.category=category.trim()||'Другое';x.body=body.trim();save();return;}const del=e.target.closest('[data-ideadel]');if(del){const rec=data.ideas.find(x=>String(x.id)===del.dataset.ideadel);if(rec&&window.cabinetSoftDelete)window.cabinetSoftDelete({...rec,restoreCollection:'ideas'},'Идеи');data.ideas=data.ideas.filter(x=>String(x.id)!==del.dataset.ideadel);save();return;}const promote=e.target.closest('[data-petpromote]');if(promote){const picker=document.querySelector(`[data-petdate="${promote.dataset.petpromote}"]`);if(picker){picker.classList.add('open');try{if(typeof picker.showPicker==='function')picker.showPicker();else picker.click()}catch(err){picker.click()}}return;}const petdel=e.target.closest('[data-petdel]');if(petdel){const item=data.petTasks.find(x=>String(x.id)===petdel.dataset.petdel);if(item&&window.cabinetSoftDelete)window.cabinetSoftDelete({...item,restoreCollection:'petTasks'},'Питомцы');if(item?.planningTaskId){const linked=data.tasks.find(t=>String(t.id)===String(item.planningTaskId));if(linked&&window.cabinetSoftDelete)window.cabinetSoftDelete({...linked,restoreCollection:'tasks'},'Планирование');data.tasks=data.tasks.filter(t=>String(t.id)!==String(item.planningTaskId));}data.petTasks=data.petTasks.filter(x=>String(x.id)!==petdel.dataset.petdel);save();return;}const he=e.target.closest('[data-household-edit]');if(he){const x=data.householdTasks.find(v=>String(v.id)===he.dataset.householdEdit);if(!x)return;const title=prompt('Название бытовой задачи',x.title);if(title===null)return;x.title=title.trim()||x.title;const linked=data.tasks.find(t=>String(t.id)===String(x.planningTaskId));if(linked)linked.title=x.title;save();return;}const hd=e.target.closest('[data-household-del]');if(hd){const x=data.householdTasks.find(v=>String(v.id)===hd.dataset.householdDel);if(!x)return;if(window.cabinetSoftDelete)window.cabinetSoftDelete({...x,restoreCollection:'householdTasks'},'Быт');if(x.planningTaskId){const linked=data.tasks.find(t=>String(t.id)===String(x.planningTaskId));if(linked&&window.cabinetSoftDelete)window.cabinetSoftDelete({...linked,restoreCollection:'tasks'},'Планирование');data.tasks=data.tasks.filter(t=>String(t.id)!==String(x.planningTaskId));}data.householdTasks=data.householdTasks.filter(v=>String(v.id)!==hd.dataset.householdDel);save();return;}const hu=e.target.closest('[data-household-undo]');if(hu){const x=data.householdTasks.find(v=>String(v.id)===hu.dataset.householdUndo);if(x){x.done=false;x.doneAt=null;const linked=data.tasks.find(t=>String(t.id)===String(x.planningTaskId));if(linked)linked.done=false;save()}return;}});
 document.addEventListener('change',e=>{const doneBox=e.target.closest('[data-household-done]');if(doneBox){const x=data.householdTasks.find(v=>String(v.id)===doneBox.dataset.householdDone);if(x){x.done=doneBox.checked;x.doneAt=x.done?new Date().toISOString():null;const linked=data.tasks.find(t=>String(t.id)===String(x.planningTaskId));if(linked)linked.done=x.done;save()}return;}const houseDate=e.target.closest('[data-household-date]');if(houseDate){const x=data.householdTasks.find(v=>String(v.id)===houseDate.dataset.householdDate);if(!x)return;x.date=houseDate.value||'';let linked=data.tasks.find(t=>String(t.id)===String(x.planningTaskId));if(x.date){if(linked){linked.date=x.date;linked.title=x.title;}else{const taskId=Date.now()+Math.floor(Math.random()*1000);linked={id:taskId,title:x.title,done:!!x.done,date:x.date,category:'Быт',priority:'Обычный',repeat:'none',note:'Связано с виджетом «Быт»',householdTaskId:x.id};data.tasks.unshift(linked);x.planningTaskId=taskId;}}else if(linked){data.tasks=data.tasks.filter(t=>String(t.id)!==String(linked.id));x.planningTaskId=null;}save();return;}const picker=e.target.closest('[data-petdate]');if(!picker||!picker.value)return;const id=picker.dataset.petdate;const petTask=data.petTasks.find(x=>String(x.id)===id);if(!petTask)return;let linked=data.tasks.find(t=>String(t.id)===String(petTask.planningTaskId));if(linked){linked.date=picker.value;linked.title=petTask.title;}else{const taskId=Date.now()+Math.floor(Math.random()*1000);linked={id:taskId,title:petTask.title,done:false,date:picker.value,category:'Питомцы',priority:'Обычный',repeat:'none',note:'Связано с журналом «Питомцы»',petTaskId:petTask.id};data.tasks.unshift(linked);petTask.planningTaskId=taskId;}petTask.plannedDate=picker.value;planningSelectedDate=picker.value;planningCursor=new Date(picker.value+'T12:00:00');try{localStorage.setItem('my-rhythm-planning-date',picker.value)}catch(err){}save();});
 $('avatarUpload').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/'))return alert('Выбери файл изображения.');if(f.size>2*1024*1024)return alert('Фото должно быть не больше 2 МБ.');const reader=new FileReader();reader.onload=()=>{data.avatar=reader.result;save()};reader.readAsDataURL(f)};
 $('quickNote').oninput=()=>{data.note=$('quickNote').value;localStorage.setItem(key,JSON.stringify(data));$('saveStatus').textContent='● Сохранено локально'};
@@ -1343,7 +1343,7 @@ function planFitnessCalendarEvent(kind){
  if(!modal||!picker){return;}
  modal.dataset.kind=kind;if(title)title.textContent=kind==='pool'?'Запланировать посещение бассейна':'Запланировать тренировку';
  picker.value=$f('fitWorkoutDate')?.value||today();if($f('fitnessEventTime'))$f('fitnessEventTime').value='09:00';if($f('fitnessEventEndTime'))$f('fitnessEventEndTime').value='10:00';modal.hidden=false;document.body.classList.add('date-modal-open');
- requestAnimationFrame(()=>{picker.focus();if(typeof picker.showPicker==='function'){try{picker.showPicker()}catch(e){}}});
+ // На iPhone системный календарь открывается по явному нажатию на поле даты внутри диалога.
 }
 function closeFitnessDateModal(){const modal=$f('fitnessDateModal');if(modal)modal.hidden=true;document.body.classList.remove('date-modal-open');}
 $f('fitnessDateCancel')?.addEventListener('click',closeFitnessDateModal);
@@ -1468,18 +1468,18 @@ function applyCabinetAccordions(){
   wrap(card,id,head.innerHTML,Array.from(card.childNodes).filter(n=>n!==head));
  });
 }
-// Экспортируем функции после их объявления, чтобы общий контроллер мог их вызвать.
-window.renderStudyWorkspace=renderStudyWorkspace;
-window.renderFitnessWorkspace=renderFitnessWorkspace;
 function scheduleLocalMidnightRefresh(){
  processDailyRollover();
  const now=new Date(),next=new Date(now);
  next.setHours(24,0,0,100);
- setTimeout(()=>{processDailyRollover();render();scheduleLocalMidnightRefresh();},Math.max(1000,next-now));
+ setTimeout(()=>{processDailyRollover();render();// Expose functions from this isolated module for the shared refresh controller.
+window.renderStudyWorkspace=renderStudyWorkspace;
+window.renderFitnessWorkspace=renderFitnessWorkspace;
+scheduleLocalMidnightRefresh();},Math.max(1000,next-now));
 }
 scheduleLocalMidnightRefresh();
 // First-load render pass: initialize every data-backed widget, not only the active view.
-setTimeout(()=>{[ ['planning',renderPlanning],['health',renderHealthWorkspace],['nutrition',renderFoodWorkspace],['ideas/pets',renderIdeasAndPets],['study',renderStudyWorkspace],['care',()=>{if(typeof window.renderCarePlanner==='function')window.renderCarePlanner()}],['cosmetics/purchases',renderCosmeticsAndPurchases],['fitness',renderFitnessWorkspace],['main',render] ].forEach(([name,fn])=>{try{fn()}catch(err){console.error('Initial widget render failed: '+name,err)}});try{applyCabinetAccordions()}catch(err){console.error('Accordion initialization failed',err)}},0);
+setTimeout(()=>{[ ['planning',renderPlanning],['health',renderHealthWorkspace],['nutrition',renderFoodWorkspace],['ideas/pets',renderIdeasAndPets],['study',renderStudyWorkspace],['care',renderCarePlanner],['cosmetics/purchases',renderCosmeticsAndPurchases],['fitness',renderFitnessWorkspace],['main',render] ].forEach(([name,fn])=>{try{fn()}catch(err){console.error('Initial widget render failed: '+name,err)}});try{applyCabinetAccordions()}catch(err){console.error('Accordion initialization failed',err)}},0);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
 window.addEventListener('focus',()=>render());
 })();
@@ -1509,31 +1509,14 @@ window.addEventListener('focus',()=>render());
   }
   function markAttempt(){localStorage.setItem(META_ATTEMPT,new Date().toISOString());paint('Подготовка синхронизации…');}
   async function fetchOrCreateCloudData(user) {
-    // Краткие повторные попытки помогают при временных сбоях сети.
-    // Ошибки прав доступа и схемы не маскируются повторными запросами.
-    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-    let lastError;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        const {data:row,error}=await client.from('user_data').select('data,updated_at').eq('user_id',user.id).maybeSingle();
-        if(error) throw error;
-        if(row){lastCloudUpdate=row.updated_at;localStorage.setItem('my-rhythm-cloud-version',lastCloudUpdate);return row.data||{};}
-        // Create an empty cloud profile only; never upload the old browser test data.
-        const {error:insertError}=await client.from('user_data').insert({user_id:user.id,data:{}});
-        if(insertError) throw insertError;
-        lastCloudUpdate=new Date().toISOString(); localStorage.setItem('my-rhythm-cloud-version',lastCloudUpdate);
-        return {};
-      } catch(err) {
-        lastError=err;
-        const message=String(err?.message||err||'');
-        const transient = /fetch|network|timeout|timed out|connection|temporar|503|502|504|429/i.test(message)
-          || err?.status===429 || (Number(err?.status)>=500);
-        if(!transient || attempt===2) throw err;
-        paint('Нет ответа от облака — повторная попытка '+(attempt+2)+' из 3…',true);
-        await wait(900*(attempt+1));
-      }
-    }
-    throw lastError;
+    const {data:row,error}=await client.from('user_data').select('data,updated_at').eq('user_id',user.id).maybeSingle();
+    if(error) throw error;
+    if(row){lastCloudUpdate=row.updated_at;localStorage.setItem('my-rhythm-cloud-version',lastCloudUpdate);return row.data||{};}
+    // Create an empty cloud profile only; never upload the old browser test data.
+    const {error:insertError}=await client.from('user_data').insert({user_id:user.id,data:{}});
+    if(insertError) throw insertError;
+    lastCloudUpdate=new Date().toISOString(); localStorage.setItem('my-rhythm-cloud-version',lastCloudUpdate);
+    return {};
   }
   async function bootAfterLogin(user) {
     currentUser=user;
@@ -1716,10 +1699,6 @@ $('careAddProcedure')?.addEventListener('click',()=>{const name=$('careNewName')
 $('careRuleProcedure')?.addEventListener('change',renderCarePlanner);
 $('careSaveRules')?.addEventListener('click',()=>{const n=$('careRuleProcedure').value;if(!n)return;data.careRules[n]={before:careVals('careBeforeSelect'),after:careVals('careAfterSelect'),with:careVals('careWithSelect'),beforeDays:Number($('careBeforeDays').value)||0,afterDays:Number($('careAfterDays').value)||0,note:$('careRuleNote').value.trim()};save();$('careRuleStatus').textContent='Правила сохранены.';renderCarePlanner()});
 $('careProcedureList')?.addEventListener('click',e=>{const p=e.target.closest('[data-care-push]'),d=e.target.closest('[data-care-done]'),x=e.target.closest('[data-care-del]'),id=p?.dataset.carePush||d?.dataset.careDone||x?.dataset.careDel;if(!id)return;const item=data.careSchedule.find(v=>String(v.id)===String(id));if(!item)return;if(p){if(data.tasks.some(t=>String(t.careId)===String(id)))return;data.tasks.unshift({id:Date.now(),title:'🧴 '+item.name,date:item.date,time:item.time||'',endTime:'',done:false,category:'Уход',priority:'Обычный',repeat:'none',careId:item.id,note:'Связано с календарём ухода'});item.status='scheduled'}else if(d){item.status=item.status==='done'?'pending':'done';const task=data.tasks.find(t=>String(t.careId)===String(id));if(task)task.done=item.status==='done'}else if(x){if(!confirm('Удалить процедуру из календаря ухода окончательно?'))return;data.careSchedule=data.careSchedule.filter(v=>String(v.id)!==String(id));data.tasks=data.tasks.filter(t=>String(t.careId)!==String(id));}save();renderCarePlanner()});
-// Явно публикуем функцию для общего контроллера и безопасного первого рендера.
-window.renderCarePlanner=renderCarePlanner;
-if(document.readyState!=='loading') { try { renderCarePlanner(); } catch(err) { console.error('Не удалось отрисовать календарь ухода:',err); } }
-
 
 </script>
 
@@ -1962,4 +1941,14 @@ try{initBacklogAndHabits()}catch(e){console.error('Не удалось подк�
 .list-accordion>summary:after{content:'⌄';font-size:19px;color:var(--muted);transition:transform .2s}
 .list-accordion[open]>summary:after{transform:rotate(180deg)}
 .list-accordion>.cabinet-accordion-content{padding:0 12px 12px}
+
+/* Mobile form alignment: prevent intrinsic date/time controls and grid children from overflowing cards. */
+.card input:not([type="checkbox"]):not([type="radio"]),.card select,.card textarea,.date-modal-card input,.inline-form>*,.formgrid>*,.planning-form-row>*{box-sizing:border-box;min-width:0;max-width:100%;}
+.card input[type="date"],.card input[type="time"],.date-modal-card input[type="date"],.date-modal-card input[type="time"]{width:100%;max-width:100%;min-width:0;display:block;box-sizing:border-box;}
+.inline-form,.formgrid,.planning-form-row,.goal-form,.blog-idea-form{min-width:0;}
+.inline-form>*,.formgrid>*,.planning-form-row>*{width:100%;}
+.backlog-actions{min-width:0;max-width:100%;}
+.backlog-actions input[type="date"]{flex:1 1 0;width:100%;min-width:0;max-width:100%;}
+.date-modal-card{box-sizing:border-box;min-width:0;max-width:100%;}
+.date-modal-input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;}
 </style>
