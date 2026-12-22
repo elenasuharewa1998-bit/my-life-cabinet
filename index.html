@@ -1468,18 +1468,18 @@ function applyCabinetAccordions(){
   wrap(card,id,head.innerHTML,Array.from(card.childNodes).filter(n=>n!==head));
  });
 }
+// Экспортируем функции после их объявления, чтобы общий контроллер мог их вызвать.
+window.renderStudyWorkspace=renderStudyWorkspace;
+window.renderFitnessWorkspace=renderFitnessWorkspace;
 function scheduleLocalMidnightRefresh(){
  processDailyRollover();
  const now=new Date(),next=new Date(now);
  next.setHours(24,0,0,100);
- setTimeout(()=>{processDailyRollover();render();// Expose functions from this isolated module for the shared refresh controller.
-window.renderStudyWorkspace=renderStudyWorkspace;
-window.renderFitnessWorkspace=renderFitnessWorkspace;
-scheduleLocalMidnightRefresh();},Math.max(1000,next-now));
+ setTimeout(()=>{processDailyRollover();render();scheduleLocalMidnightRefresh();},Math.max(1000,next-now));
 }
 scheduleLocalMidnightRefresh();
 // First-load render pass: initialize every data-backed widget, not only the active view.
-setTimeout(()=>{[ ['planning',renderPlanning],['health',renderHealthWorkspace],['nutrition',renderFoodWorkspace],['ideas/pets',renderIdeasAndPets],['study',renderStudyWorkspace],['care',renderCarePlanner],['cosmetics/purchases',renderCosmeticsAndPurchases],['fitness',renderFitnessWorkspace],['main',render] ].forEach(([name,fn])=>{try{fn()}catch(err){console.error('Initial widget render failed: '+name,err)}});try{applyCabinetAccordions()}catch(err){console.error('Accordion initialization failed',err)}},0);
+setTimeout(()=>{[ ['planning',renderPlanning],['health',renderHealthWorkspace],['nutrition',renderFoodWorkspace],['ideas/pets',renderIdeasAndPets],['study',renderStudyWorkspace],['care',()=>{if(typeof window.renderCarePlanner==='function')window.renderCarePlanner()}],['cosmetics/purchases',renderCosmeticsAndPurchases],['fitness',renderFitnessWorkspace],['main',render] ].forEach(([name,fn])=>{try{fn()}catch(err){console.error('Initial widget render failed: '+name,err)}});try{applyCabinetAccordions()}catch(err){console.error('Accordion initialization failed',err)}},0);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
 window.addEventListener('focus',()=>render());
 })();
@@ -1509,14 +1509,31 @@ window.addEventListener('focus',()=>render());
   }
   function markAttempt(){localStorage.setItem(META_ATTEMPT,new Date().toISOString());paint('Подготовка синхронизации…');}
   async function fetchOrCreateCloudData(user) {
-    const {data:row,error}=await client.from('user_data').select('data,updated_at').eq('user_id',user.id).maybeSingle();
-    if(error) throw error;
-    if(row){lastCloudUpdate=row.updated_at;localStorage.setItem('my-rhythm-cloud-version',lastCloudUpdate);return row.data||{};}
-    // Create an empty cloud profile only; never upload the old browser test data.
-    const {error:insertError}=await client.from('user_data').insert({user_id:user.id,data:{}});
-    if(insertError) throw insertError;
-    lastCloudUpdate=new Date().toISOString(); localStorage.setItem('my-rhythm-cloud-version',lastCloudUpdate);
-    return {};
+    // Краткие повторные попытки помогают при временных сбоях сети.
+    // Ошибки прав доступа и схемы не маскируются повторными запросами.
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    let lastError;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const {data:row,error}=await client.from('user_data').select('data,updated_at').eq('user_id',user.id).maybeSingle();
+        if(error) throw error;
+        if(row){lastCloudUpdate=row.updated_at;localStorage.setItem('my-rhythm-cloud-version',lastCloudUpdate);return row.data||{};}
+        // Create an empty cloud profile only; never upload the old browser test data.
+        const {error:insertError}=await client.from('user_data').insert({user_id:user.id,data:{}});
+        if(insertError) throw insertError;
+        lastCloudUpdate=new Date().toISOString(); localStorage.setItem('my-rhythm-cloud-version',lastCloudUpdate);
+        return {};
+      } catch(err) {
+        lastError=err;
+        const message=String(err?.message||err||'');
+        const transient = /fetch|network|timeout|timed out|connection|temporar|503|502|504|429/i.test(message)
+          || err?.status===429 || (Number(err?.status)>=500);
+        if(!transient || attempt===2) throw err;
+        paint('Нет ответа от облака — повторная попытка '+(attempt+2)+' из 3…',true);
+        await wait(900*(attempt+1));
+      }
+    }
+    throw lastError;
   }
   async function bootAfterLogin(user) {
     currentUser=user;
@@ -1699,6 +1716,10 @@ $('careAddProcedure')?.addEventListener('click',()=>{const name=$('careNewName')
 $('careRuleProcedure')?.addEventListener('change',renderCarePlanner);
 $('careSaveRules')?.addEventListener('click',()=>{const n=$('careRuleProcedure').value;if(!n)return;data.careRules[n]={before:careVals('careBeforeSelect'),after:careVals('careAfterSelect'),with:careVals('careWithSelect'),beforeDays:Number($('careBeforeDays').value)||0,afterDays:Number($('careAfterDays').value)||0,note:$('careRuleNote').value.trim()};save();$('careRuleStatus').textContent='Правила сохранены.';renderCarePlanner()});
 $('careProcedureList')?.addEventListener('click',e=>{const p=e.target.closest('[data-care-push]'),d=e.target.closest('[data-care-done]'),x=e.target.closest('[data-care-del]'),id=p?.dataset.carePush||d?.dataset.careDone||x?.dataset.careDel;if(!id)return;const item=data.careSchedule.find(v=>String(v.id)===String(id));if(!item)return;if(p){if(data.tasks.some(t=>String(t.careId)===String(id)))return;data.tasks.unshift({id:Date.now(),title:'🧴 '+item.name,date:item.date,time:item.time||'',endTime:'',done:false,category:'Уход',priority:'Обычный',repeat:'none',careId:item.id,note:'Связано с календарём ухода'});item.status='scheduled'}else if(d){item.status=item.status==='done'?'pending':'done';const task=data.tasks.find(t=>String(t.careId)===String(id));if(task)task.done=item.status==='done'}else if(x){if(!confirm('Удалить процедуру из календаря ухода окончательно?'))return;data.careSchedule=data.careSchedule.filter(v=>String(v.id)!==String(id));data.tasks=data.tasks.filter(t=>String(t.careId)!==String(id));}save();renderCarePlanner()});
+// Явно публикуем функцию для общего контроллера и безопасного первого рендера.
+window.renderCarePlanner=renderCarePlanner;
+if(document.readyState!=='loading') { try { renderCarePlanner(); } catch(err) { console.error('Не удалось отрисовать календарь ухода:',err); } }
+
 
 </script>
 
