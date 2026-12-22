@@ -1978,3 +1978,42 @@ try{initBacklogAndHabits()}catch(e){console.error('Не удалось подк�
 .date-modal-card{box-sizing:border-box;min-width:0;max-width:100%;}
 .date-modal-input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;}
 </style>
+
+<style id="mobile-input-calendar-alignment-fix">
+/* Mobile: keep form controls and native date/time fields within their cards. */
+@media (max-width: 560px) {
+  .card { min-width: 0; max-width: 100%; }
+  .card input:not([type="checkbox"]):not([type="radio"]),
+  .card select,
+  .card textarea,
+  .inline-form > *, .formgrid > *, .planning-form-row > *,
+  .care-add-grid > * {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  input[type="date"], input[type="time"] {
+    display: block;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-inline-size: 0 !important;
+    font-size: 16px;
+  }
+  .care-add-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .care-add-grid #careNewName,
+  .care-add-grid #careNewDate,
+  .care-add-grid #careNewTime,
+  .care-add-grid #careAddProcedure {
+    grid-column: 1 / -1 !important;
+  }
+  .medical-content, .inline-form, .formgrid, .planning-form-row {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+</style>
