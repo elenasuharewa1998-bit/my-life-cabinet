@@ -292,16 +292,6 @@ input[type="date"],input[type="time"]{min-height:44px;cursor:pointer;color-schem
 @media(max-width:850px){.main{padding-left:clamp(12px,3vw,20px);padding-right:clamp(12px,3vw,20px)}.card,.metric{min-width:0}.subgrid,.tiles,.planning-layout,.balance-layout{grid-template-columns:minmax(0,1fr)}.inline-form,.formgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inline-form>*{min-width:0}.inline-form .wide,.formgrid .wide{grid-column:1/-1}.panel-title{align-items:flex-start}.row{min-width:0}.row>.tiny{flex-basis:100%}.stats-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:560px){body{font-size:14px}.main{padding:14px 10px 92px}.top{gap:10px;margin-bottom:16px}.h1{font-size:30px}.card{padding:14px;border-radius:15px}.section-head{margin-bottom:14px}.inline-form,.formgrid,.planning-form-row,.goal-form,.blog-idea-form{grid-template-columns:minmax(0,1fr)}.inline-form .wide,.formgrid .wide{grid-column:auto}.inline-form label{display:block;min-width:0}.input,select,textarea{font-size:16px;min-height:44px}.btn{min-height:42px;padding:10px 12px}.row>.btn{flex:1 1 auto}.date-modal{padding:12px;align-items:end}.date-modal-card{border-radius:20px 20px 14px 14px;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%}.date-modal-actions{display:grid;grid-template-columns:1fr 1.4fr}.date-modal-actions .btn{width:100%;white-space:normal}.calendar-grid{gap:3px}.calendar-day{min-height:46px;padding:3px;border-radius:8px}.calendar-day.selected{padding:2px}.day-number{width:21px;height:21px;font-size:11px}.day-dots{margin-top:3px}.calendar-weekday{font-size:9px;padding:5px 0}.habit-week{overflow-x:auto}.backlog-row{gap:6px}.data-row{flex-wrap:wrap}.data-row>div{min-width:0;overflow-wrap:anywhere}.mobile-nav{justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:calc(7px + env(safe-area-inset-bottom))}.mobile-nav button{min-width:58px;min-height:48px}.sync-panel{min-width:0;width:100%}.sync-line{text-align:left}.profilebar{grid-template-columns:auto minmax(0,1fr)}.home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:11px}.metric b{font-size:21px}.fit-set-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}.fit-current-head{align-items:flex-start}.goal-item{grid-template-columns:minmax(0,1fr)}.goal-actions{justify-content:flex-start}.attendance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.home-metrics,.stats,.stats-strip{grid-template-columns:1fr 1fr!important}.mobile-nav button{font-size:10px;padding:6px 7px}.date-modal-actions{grid-template-columns:1fr}.calendar-day{min-height:40px}}
-
-/* Mobile form alignment: prevent intrinsic date/time controls and grid children from overflowing cards. */
-.card input:not([type="checkbox"]):not([type="radio"]),.card select,.card textarea,.date-modal-card input,.inline-form>*,.formgrid>*,.planning-form-row>*{box-sizing:border-box;min-width:0;max-width:100%;}
-.card input[type="date"],.card input[type="time"],.date-modal-card input[type="date"],.date-modal-card input[type="time"]{width:100%;max-width:100%;min-width:0;display:block;box-sizing:border-box;}
-.inline-form,.formgrid,.planning-form-row,.goal-form,.blog-idea-form{min-width:0;}
-.inline-form>*,.formgrid>*,.planning-form-row>*{width:100%;}
-.backlog-actions{min-width:0;max-width:100%;}
-.backlog-actions input[type="date"]{flex:1 1 0;width:100%;min-width:0;max-width:100%;}
-.date-modal-card{box-sizing:border-box;min-width:0;max-width:100%;}
-.date-modal-input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;}
 </style>
 <style id="mobile-emoji-navigation">
 @media(max-width:850px){
@@ -567,7 +557,7 @@ button.primary,button[type="submit"]{
 <div class="section-head"><div class="eyebrow">движение и прогресс</div><h1>🏋️ Фитнес</h1><p>Каталог упражнений, готовые программы, конструктор тренировки и история результатов.</p></div>
 <div class="stats-strip" style="margin-bottom:16px"><div class="statbox"><b id="fitWorkoutCount">0</b><span>тренировок сохранено</span></div><div class="statbox"><b id="fitExerciseCount">0</b><span>упражнений в каталоге</span></div><div class="statbox"><b id="fitMonthMinutes">0</b><span>минут за месяц</span></div><div class="statbox"><b id="fitMonthVolume">0</b><span>кг × повторы за месяц</span></div></div>
 <div class="card" style="margin-bottom:16px"><div class="panel-title"><div><h2>📋 Конструктор текущей тренировки</h2><div class="sub">Добавляй упражнения из каталога, указывай подходы, повторы, вес и результат. Можно сохранить тренировку в историю или как готовый шаблон.</div></div><span class="chip" id="fitCurrentCount">0 упражнений</span></div>
-<div class="inline-form" style="margin:12px 0"><label>Дата тренировки<input class="input" type="date" id="fitWorkoutDate"></label><label>Название тренировки<input class="input" id="fitWorkoutTitle" placeholder="Например, Ноги и ягодицы"></label><label>Длительность, мин<input class="input" type="number" min="1" id="fitWorkoutMinutes" placeholder="45"></label></div>
+<div class="inline-form fit-workout-form" style="margin:12px 0"><label>Дата тренировки<input class="input" type="date" id="fitWorkoutDate"></label><label>Название тренировки<input class="input" id="fitWorkoutTitle" placeholder="Например, Ноги и ягодицы"></label><label>Длительность, мин<input class="input" type="number" min="1" id="fitWorkoutMinutes" placeholder="45"></label></div>
 <div class="row" style="margin:4px 0 14px;gap:8px"><button class="btn secondary" type="button" id="planFitnessEvent">🗓️ Запланировать тренировку</button><button class="btn secondary" type="button" id="planPoolEvent">🏊 Запланировать бассейн</button><span class="tiny">События появятся во внутреннем календаре и будут учитываться в анализе после отметки выполнения.</span></div>
 <div id="fitCurrentExercises" class="mini-list"><div class="tiny">Пока не выбрано ни одного упражнения. Нажми «+» в каталоге.</div></div>
 <label style="display:block;margin-top:12px">💬 Мой комментарий к тренировке<textarea class="input" id="fitWorkoutComment" rows="2" placeholder="Самочувствие, энергия, что получилось, что изменить..."></textarea></label>
@@ -706,7 +696,7 @@ function initBacklogAndHabits(){
  const backlogHost=$('backlogList');
  if(backlogHost)backlogHost.onclick=e=>{
   const promote=e.target.closest('[data-backlog-promote]');
-  if(promote){const input=backlogHost.querySelector(`[data-backlog-date="${CSS.escape(promote.dataset.backlogPromote)}"]`);if(input){input.classList.add('open')}return}
+  if(promote){const input=backlogHost.querySelector(`[data-backlog-date="${CSS.escape(promote.dataset.backlogPromote)}"]`);if(input){input.classList.add('open');try{if(typeof input.showPicker==='function')input.showPicker();else input.click()}catch(_){input.click()}}return}
   const del=e.target.closest('[data-backlog-del]');
   if(del){const id=del.dataset.backlogDel,idx=(data.backlog||[]).findIndex(x=>String(x.id)===String(id));if(idx<0)return;
    const removed=data.backlog.splice(idx,1)[0];data.taskTrash=Array.isArray(data.taskTrash)?data.taskTrash:[];data.taskTrash.unshift({...removed,deletedAt:new Date().toISOString(),fromBacklog:true});renderBacklogAndHabits();save();}
@@ -1058,7 +1048,7 @@ function renderCosmeticsAndPurchases(){
 }
 function addCosmeticToList(target,source){const item=(data.cosmeticsStock||[]).find(x=>String(x.id)===String(source));if(!item)return;if(target==='fav'){if(!(data.cosmeticsFavorites||[]).some(x=>x.name===item.name&&x.brand===item.brand))data.cosmeticsFavorites.unshift({...item,id:'fav-'+Date.now()});}else{if(!(data.cosmeticsStock||[]).some(x=>x.name===item.name&&x.brand===item.brand))data.cosmeticsStock.unshift({...item,id:'stock-'+Date.now()});}save();}
 function renderHealthWorkspace(){
- if(typeof renderCarePlanner==='function')renderCarePlanner();
+ if(typeof window.renderCarePlanner==='function')window.renderCarePlanner();
  const groups=[['doctorList','doctors'],['labList','labs'],['examList','exams']];
  groups.forEach(([el,key])=>{const arr=Array.isArray(data[key])?data[key]:[];const host=$(el);if(host)host.innerHTML=arr.map(x=>healthRow(x,key)).join('')||'<div class="tiny">Записей пока нет.</div>';const count=$({doctorList:'doctorCount',labList:'labCount',examList:'examCount'}[el]);if(count)count.textContent=arr.length});
  const total=$('medicalTotal');if(total)total.textContent=(data.doctors.length+data.labs.length+data.exams.length)+' записей';
@@ -1069,7 +1059,7 @@ function renderHealthWorkspace(){
  const measurements=Array.isArray(data.bodyMeasurements)?data.bodyMeasurements.slice().sort((a,b)=>b.date.localeCompare(a.date)):[];const latestByMetric={};['weight','fat','water','muscle'].forEach(key=>{const found=measurements.find(m=>m[key]!==undefined&&m[key]!=='');latestByMetric[key]=found?found[key]:''});[['metricCurrentWeight','weight',' кг'],['metricCurrentFat','fat','%'],['metricCurrentWater','water','%'],['metricCurrentMuscle','muscle','%']].forEach(([id,key,unit])=>{const el=$(id);if(el)el.textContent=latestByMetric[key]!==''?latestByMetric[key]+unit:'—'});const history=$('bodyMetricsHistory');if(history)history.innerHTML=measurements.map(m=>`<div class="data-row"><div><strong>${esc(m.date)}</strong><small>Вес: ${m.weight!==undefined&&m.weight!==''?esc(m.weight)+' кг':'—'} · Жир: ${m.fat!==undefined&&m.fat!==''?esc(m.fat)+'%':'—'} · Вода: ${m.water!==undefined&&m.water!==''?esc(m.water)+'%':'—'} · Мышцы: ${m.muscle!==undefined&&m.muscle!==''?esc(m.muscle)+'%':'—'}</small></div><div class="row"><button type="button" class="btn secondary" data-body-edit="${esc(m.date)}">Изменить</button><button type="button" class="btn secondary" data-body-delete="${esc(m.date)}">Удалить</button></div></div>`).join('')||'<div class="tiny">Пока нет измерений. Добавь первый показатель выше.</div>';
  const profile=data.physicalProfile||{};$('profileHeight').value=profile.height||'';$('profileAge').value=profile.age||'';$('profileCity').value=profile.city||'';$('profileSaved').textContent=profile.savedAt?'Сохранено':'Данные ещё не сохранены.';
  const monthNow=localDay().slice(0,7);const careDone=(data.tasks||[]).filter(t=>t.category==='Здоровье и уход'&&String(t.date||'').startsWith(monthNow)&&String(t.note||'').includes('Домашний уход')).length;$('careProgress').textContent=`${careDone} / ${data.careProcedures.length}`;
- $('careList').innerHTML=data.careProcedures.map(x=>`<div class="data-row"><div><strong>${esc(x.name)}</strong><small>${x.lastDate?'Последняя запись: '+esc(x.lastDate):'Дата не запланирована'}</small></div><div class="row"><input type="date" class="input" style="width:auto;min-width:135px;padding:7px" data-care-date="${esc(x.id)}"><button type="button" class="btn secondary" data-care-schedule="${esc(x.id)}">+</button><button type="button" data-care-delete="${esc(x.id)}">✕</button></div></div>`).join('');
+ $('careList').innerHTML=data.careProcedures.map(x=>`<div class="data-row care-library-row"><div class="care-library-info"><strong>${esc(x.name)}</strong><small>${x.lastDate?'Последняя запись: '+esc(x.lastDate):'Дата не запланирована'}</small></div><div class="care-library-actions"><input type="date" class="input" aria-label="Дата процедуры: ${esc(x.name)}" data-care-date="${esc(x.id)}"><button type="button" class="btn secondary" data-care-schedule="${esc(x.id)}" aria-label="Запланировать ${esc(x.name)}">+</button><button type="button" class="btn secondary" data-care-delete="${esc(x.id)}" aria-label="Удалить ${esc(x.name)}">✕</button></div></div>`).join('');
 }
 function fillWellbeing(x){$('wellDate').value=x.date;$('wellSupplements').value=x.supplements||'';$('sleepStart').value=x.sleepStart||'';$('sleepEnd').value=x.sleepEnd||'';$('sleepHours').value=x.sleepHours||'';$('moodScore').value=x.mood||5;$('moodValue').textContent=(x.mood||5)+' / 10';$('wellNote').value=x.note||'';$('wellbeingList').dataset.loadedDate=x.date}
 function calcSleep(){const a=$('sleepStart').value,b=$('sleepEnd').value;if(!a||!b){$('sleepHours').value='';return}let [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number);let mins=bh*60+bm-(ah*60+am);if(mins<0)mins+=1440;$('sleepHours').value=(mins/60).toFixed(1)}
@@ -1353,7 +1343,7 @@ function planFitnessCalendarEvent(kind){
  if(!modal||!picker){return;}
  modal.dataset.kind=kind;if(title)title.textContent=kind==='pool'?'Запланировать посещение бассейна':'Запланировать тренировку';
  picker.value=$f('fitWorkoutDate')?.value||today();if($f('fitnessEventTime'))$f('fitnessEventTime').value='09:00';if($f('fitnessEventEndTime'))$f('fitnessEventEndTime').value='10:00';modal.hidden=false;document.body.classList.add('date-modal-open');
- requestAnimationFrame(()=>{picker.focus();if(typeof picker.showPicker==='function'){try{picker.showPicker()}catch(e){}}});
+ // На iPhone системный календарь открывается по явному нажатию на поле даты внутри диалога.
 }
 function closeFitnessDateModal(){const modal=$f('fitnessDateModal');if(modal)modal.hidden=true;document.body.classList.remove('date-modal-open');}
 $f('fitnessDateCancel')?.addEventListener('click',closeFitnessDateModal);
@@ -1472,7 +1462,7 @@ function applyCabinetAccordions(){
  }
  const ids=['prepList','fitTemplates','fitCatalog','fitInventory','doctorList','labList','examList','bodyMetricsHistory','profileHeight','careList','careProcedureList','studyList','bookList','movieList','docList','ideaList','habitList','backlogList','recipeList','shoppingList'];
  ids.forEach(id=>{
-  const target=$(id);if(!target)return;
+  const target=$(id);if(!target||target.closest('.medical-accordion'))return;
   const card=target.closest('.card');if(!card||card.querySelector(':scope > details.cabinet-accordion'))return;
   const head=Array.from(card.children).find(n=>n.matches('h2,h3,.panel-title'));if(!head)return;
   wrap(card,id,head.innerHTML,Array.from(card.childNodes).filter(n=>n!==head));
@@ -1489,9 +1479,9 @@ scheduleLocalMidnightRefresh();},Math.max(1000,next-now));
 }
 scheduleLocalMidnightRefresh();
 // First-load render pass: initialize every data-backed widget, not only the active view.
-setTimeout(()=>{[ ['planning',renderPlanning],['health',renderHealthWorkspace],['nutrition',renderFoodWorkspace],['ideas/pets',renderIdeasAndPets],['study',renderStudyWorkspace],['care',renderCarePlanner],['cosmetics/purchases',renderCosmeticsAndPurchases],['fitness',renderFitnessWorkspace],['main',render] ].forEach(([name,fn])=>{try{fn()}catch(err){console.error('Initial widget render failed: '+name,err)}});try{applyCabinetAccordions()}catch(err){console.error('Accordion initialization failed',err)}},0);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
-window.addEventListener('focus',()=>render());
+setTimeout(()=>{[ ['planning',renderPlanning],['health',renderHealthWorkspace],['nutrition',renderFoodWorkspace],['ideas/pets',renderIdeasAndPets],['study',renderStudyWorkspace],['care',()=>window.renderCarePlanner?.()],['cosmetics/purchases',renderCosmeticsAndPurchases],['fitness',renderFitnessWorkspace],['main',render] ].forEach(([name,fn])=>{try{fn()}catch(err){console.error('Initial widget render failed: '+name,err)}});try{applyCabinetAccordions()}catch(err){console.error('Accordion initialization failed',err)}},0);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.activeElement?.matches('input[type="date"],input[type="time"]'))render();});
+window.addEventListener('focus',()=>{if(!document.activeElement?.matches('input[type="date"],input[type="time"]'))render();});
 })();
 </script>
 
@@ -1706,6 +1696,7 @@ function renderCarePlanner(){
  $('careConflictCount').textContent=warnings.length?warnings.length+' конфликтов':'0 конфликтов';$('careWarnings').innerHTML=warnings.length?'<div class="care-warning"><b>⚠️ Проверь совместимость</b>'+warnings.map(w=>'<div>'+careEsc(w)+'</div>').join('')+'</div>':'<div class="care-ok">✓ По твоим правилам конфликтов не найдено.</div>';
 }
 window.renderCarePlanner=renderCarePlanner;
+renderCarePlanner();
 $('careAddProcedure')?.addEventListener('click',()=>{const name=$('careNewName').value.trim(),date=$('careNewDate').value;if(!name||!date){alert('Укажи название и дату процедуры.');return;}data.careSchedule.push({id:'care-'+Date.now(),name,date,time:$('careNewTime').value||'',status:'pending'});$('careNewName').value='';$('careNewTime').value='';save();renderCarePlanner()});
 $('careRuleProcedure')?.addEventListener('change',renderCarePlanner);
 $('careSaveRules')?.addEventListener('click',()=>{const n=$('careRuleProcedure').value;if(!n)return;data.careRules[n]={before:careVals('careBeforeSelect'),after:careVals('careAfterSelect'),with:careVals('careWithSelect'),beforeDays:Number($('careBeforeDays').value)||0,afterDays:Number($('careAfterDays').value)||0,note:$('careRuleNote').value.trim()};save();$('careRuleStatus').textContent='Правила сохранены.';renderCarePlanner()});
@@ -1859,6 +1850,33 @@ body{background:var(--paper)!important;color:var(--ink)!important}
 try{initBacklogAndHabits()}catch(e){console.error('Не удалось подключить висяки и трекер привычек:',e)}
 </script>
 
+
+<style id="requested-mobile-form-fixes">
+/* Здоровье и уход: дата и кнопки записи процедуры всегда на одной строке. */
+.care-library-row{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0;max-width:100%;}
+.care-library-info{min-width:0;overflow-wrap:anywhere;}
+.care-library-actions{display:grid;grid-template-columns:minmax(0,1fr) 46px 38px;align-items:center;gap:8px;width:100%;min-width:0;}
+.care-library-actions input[type="date"]{display:block;width:100%;min-width:0;max-width:100%;height:44px;box-sizing:border-box;padding:7px 8px;}
+.care-library-actions button{width:100%;min-width:0;min-height:44px;padding:8px 4px;}
+/* Календарь ухода: название отдельно, дата и время рядом, кнопка на всю ширину. */
+.care-add-grid>*{box-sizing:border-box;width:100%;min-width:0;max-width:100%;}
+/* Конструктор тренировки и остальные поля формы не выходят за границы карточек. */
+.fit-workout-form,.fit-workout-form>*{box-sizing:border-box;min-width:0;max-width:100%;}
+.fit-workout-form input,.fit-workout-form select,.fit-workout-form textarea{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;}
+.inline-form input:not([type="checkbox"]):not([type="radio"]),.inline-form select,.inline-form textarea,.formgrid input:not([type="checkbox"]):not([type="radio"]),.formgrid select,.formgrid textarea{min-width:0;max-width:100%;box-sizing:border-box;}
+@media(max-width:680px){
+ .care-add-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .care-add-grid #careNewName,.care-add-grid #careAddProcedure{grid-column:1/-1;}
+ .care-add-grid #careNewDate,.care-add-grid #careNewTime{grid-column:auto;}
+}
+@media(max-width:560px){
+ .care-library-row{padding:12px;}
+ .care-library-actions{grid-template-columns:minmax(0,1fr) 44px 36px;gap:6px;}
+ .fit-workout-form{grid-template-columns:minmax(0,1fr)!important;}
+ .fit-workout-form>*{width:100%;}
+}
+</style>
+
 </body>
 <style id="cabinet-final-layout-fix">
 .top-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;flex-wrap:nowrap!important;min-width:0!important}
@@ -1952,4 +1970,14 @@ try{initBacklogAndHabits()}catch(e){console.error('Не удалось подк�
 .list-accordion>summary:after{content:'⌄';font-size:19px;color:var(--muted);transition:transform .2s}
 .list-accordion[open]>summary:after{transform:rotate(180deg)}
 .list-accordion>.cabinet-accordion-content{padding:0 12px 12px}
+
+/* Mobile form alignment: prevent intrinsic date/time controls and grid children from overflowing cards. */
+.card input:not([type="checkbox"]):not([type="radio"]),.card select,.card textarea,.date-modal-card input,.inline-form>*,.formgrid>*,.planning-form-row>*{box-sizing:border-box;width:100%;min-width:0;max-width:100%;}
+.card input[type="date"],.card input[type="time"],.date-modal-card input[type="date"],.date-modal-card input[type="time"]{width:100%;max-width:100%;min-width:0;display:block;box-sizing:border-box;}
+.inline-form,.formgrid,.planning-form-row,.goal-form,.blog-idea-form{min-width:0;}
+.inline-form>*,.formgrid>*,.planning-form-row>*{width:100%;}
+.backlog-actions{min-width:0;max-width:100%;}
+.backlog-actions input[type="date"]{flex:1 1 0;width:100%;min-width:0;max-width:100%;}
+.date-modal-card{box-sizing:border-box;min-width:0;max-width:100%;}
+.date-modal-input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;}
 </style>
