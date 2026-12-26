@@ -666,6 +666,9 @@ function renderHabitWidget(){
  head.innerHTML='<div class="habit-row-name">Привычка</div>'+dates.map((k,i)=>`<div class="habit-day-head">${i+1}</div>`).join('');
  progress.textContent=`${items.filter(h=>(h.history||{})[planningToday()]).length} из ${items.length} сегодня`;
  listHost.innerHTML=items.map(h=>`<div class="habit-month-grid"><div class="habit-row-name">${esc(h.title)}<div class="tiny">${Object.values(h.history||{}).filter(Boolean).length} отметок</div><div class="habit-actions"><button type="button" data-habitedit="${esc(h.id)}" title="Изменить привычку" aria-label="Изменить привычку">✎</button><button type="button" data-habitdel="${esc(h.id)}" title="Удалить привычку" aria-label="Удалить привычку">×</button></div></div>${dates.map(k=>`<label title="${dateLabel(k)}"><input class="habit-day-check" type="checkbox" data-habit="${esc(h.id)}" data-habitdate="${k}" ${(h.history||{})[k]?'checked':''}></label>`).join('')}</div>`).join('')||'<div class="tiny">Добавь привычки, которые хочешь отслеживать.</div>';
+ const habitGrids=[head,...listHost.querySelectorAll('.habit-month-grid')];
+ let syncingHabitScroll=false;
+ habitGrids.forEach(grid=>{grid.onscroll=()=>{if(syncingHabitScroll)return;syncingHabitScroll=true;const left=grid.scrollLeft;habitGrids.forEach(other=>{if(other!==grid)other.scrollLeft=left});syncingHabitScroll=false;}});
 }
 function renderBacklogAndHabits(){
  try{renderBacklogWidget()}catch(e){console.error('Висяки:',e)}
@@ -700,14 +703,11 @@ function initBacklogAndHabits(){
    const removed=data.backlog.splice(idx,1)[0];data.taskTrash=Array.isArray(data.taskTrash)?data.taskTrash:[];data.taskTrash.unshift({...removed,deletedAt:new Date().toISOString(),fromBacklog:true});renderBacklogAndHabits();save();}
  };
  if(backlogHost)backlogHost.onchange=e=>{
-  const input=e.target.closest('[data-backlog-date]');if(!input||!input.value)return;
-  const idx=(data.backlog||[]).findIndex(x=>String(x.id)===String(input.dataset.backlogDate));if(idx<0)return;
+  const input=e.target.closest('[data-date-picker]');if(!input||!input.value)return;
+  const idx=(data.backlog||[]).findIndex(x=>String(x.id)===String(input.dataset.datePicker));if(idx<0)return;
   const item=data.backlog.splice(idx,1)[0];data.tasks=Array.isArray(data.tasks)?data.tasks:[];
-  const id='task-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
-  data.tasks.unshift({id,title:item.title,done:false,date:input.value,time:'',category:'Личное',priority:'Обычный',repeat:'none',note:'Перенесено из «Висяков»'});
-  planningSelectedDate=input.value;planningCursor=new Date(input.value+'T12:00:00');planningView='week';
-  try{localStorage.setItem('my-rhythm-planning-view','week');localStorage.setItem('my-rhythm-planning-date',input.value)}catch(_){}
-  renderBacklogAndHabits();save();
+  data.tasks.unshift({id:'task-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),title:item.title,done:false,date:input.value,time:'',category:'Личное',priority:'Обычный',repeat:'none',note:'Перенесено из «Висяков»'});
+  renderBacklogAndHabits();renderPlanning();save();
  };
  const habitHost=$('habitList');
  if(habitHost)habitHost.onchange=e=>{
@@ -826,7 +826,7 @@ function renderPlanning(){
  const backlog=data.backlog||[];
  $('backlogCount').textContent=`${backlog.length} дел`;
  $('backlogList').innerHTML=backlog.map(x=>`<div class="item" data-backlog-row="${esc(x.id)}"><div class="label"><strong>${esc(x.title)}</strong><div class="tiny">Без даты · можно запланировать позже</div></div><div class="backlog-actions"><button class="backlog-promote" type="button" data-date-promote="${x.id}" title="Перенести в календарь" aria-label="Перенести в календарь">↑</button><input class="backlog-date" type="date" data-date-picker="${x.id}" aria-label="Выбрать дату для задачи"><button class="btn secondary" type="button" data-backlog-del="${x.id}" title="Удалить">×</button></div></div>`).join('')||'<div class="tiny" style="margin-top:12px">Пока пусто. Добавь сюда дела без конкретного срока.</div>';
- $('backlogList').querySelectorAll('[data-backlog-date]').forEach(inp=>inp.onchange=()=>{if(!inp.value)return;const idx=backlog.findIndex(x=>String(x.id)===inp.dataset.backlogDate);if(idx<0)return;const item=backlog.splice(idx,1)[0];data.tasks.unshift({id:Date.now(),title:item.title,done:false,date:inp.value,time:'',category:'Личное',priority:'Обычный',repeat:'none',note:'Перенесено из «Висяков»'});planningSelectedDate=inp.value;planningCursor=new Date(inp.value+'T12:00:00');try{localStorage.setItem('my-rhythm-planning-date',inp.value)}catch(e){}planningView='week';try{localStorage.setItem('my-rhythm-planning-view','week')}catch(e){}save()});
+
  $('backlogList').querySelectorAll('[data-backlog-del]').forEach(b=>b.onclick=()=>{const idx=backlog.findIndex(x=>String(x.id)===b.dataset.backlogDel);if(idx>=0){const removed=backlog.splice(idx,1)[0];data.taskTrash=data.taskTrash||[];data.taskTrash.unshift({...removed,deletedAt:new Date().toISOString(),fromBacklog:true});}save()});
  const trash=data.taskTrash||[];
  $('taskTrashCount').textContent=`${trash.length} дел`;
